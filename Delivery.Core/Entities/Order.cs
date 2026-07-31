@@ -4,7 +4,7 @@ public class Order
 {
     public Guid Id { get; set; }
 
-    public required string OrderNumber { get; set; }
+    public string OrderNumber { get; set; } = null!;
 
     public required string SenderCity { get; set; }
     public required string SenderAddress { get; set; }
