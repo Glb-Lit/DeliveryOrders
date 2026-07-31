@@ -20,7 +20,7 @@ public class OrderRepository(ApplicationDbContext dbContext) : IOrderRepository
     public async Task<IReadOnlyList<Order>> GetAllAsync()
     {
         return await _dbContext.Orders
-             .AsNoTracking()
+            .AsNoTracking()
             .ToListAsync();
     }
 
