@@ -17,10 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Controllers\" />
-    <Folder Include="DTOs\" />
     <Folder Include="Validators\" />
-    <Folder Include="Mappings\" />
     <Folder Include="Extensions\" />
   </ItemGroup>
 
