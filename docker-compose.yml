@@ -12,9 +12,6 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
-    ports:
-      - "5433:5432"
-
     networks:
       - delivery-network
 
@@ -68,9 +65,6 @@ services:
 
     depends_on:
       - migration
-
-    ports:
-      - "8080:8080"
 
     networks:
       - delivery-network
