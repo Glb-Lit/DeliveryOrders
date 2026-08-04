@@ -108,15 +108,15 @@ DeliveryOrders
 
 ### Создание заказа
 
-![alt text](image.png)
+![alt text](.imgs/image.png)
 
 ### Список заказов
 
-![alt text](image-2.png)
+![alt text](.imgs/image-2.png)
 
 ### Просмотр информации о заказе
 
-![alt text](image-1.png)
+![alt text](.imgs/image-1.png)
 
 
 
