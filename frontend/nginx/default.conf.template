@@ -1,0 +1,45 @@
+server {
+    listen 80;
+    server_name _;
+
+    # Docker's embedded DNS. Used so the /api upstream hostname is resolved
+    # lazily at request time (instead of at startup), which lets nginx boot
+    # and serve the SPA even when the backend is temporarily unavailable.
+    resolver 127.0.0.11 valid=30s ipv6=off;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # ---- Response compression ----
+    gzip on;
+    gzip_vary on;
+    gzip_min_length 1024;
+    gzip_types text/plain text/css application/javascript application/json
+               application/xml image/svg+xml;
+
+    # ---- API reverse proxy ----
+    # Mirrors the Vite dev proxy: /api/* is forwarded to the backend.
+    # The target comes from the BACKEND_UPSTREAM environment variable.
+    location /api/ {
+        set $backend ${BACKEND_UPSTREAM};
+        proxy_pass $backend;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # Hashed, immutable build assets can be cached aggressively.
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+    }
+
+    # ---- SPA fallback ----
+    # All client-side routes fall back to index.html so React Router can
+    # handle deep links like /orders/:orderId.
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}
