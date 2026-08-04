@@ -1,0 +1,106 @@
+services:
+
+  postgres:
+    image: postgres:17-alpine
+    container_name: delivery-db
+
+    environment:
+      POSTGRES_DB: delivery
+      POSTGRES_USER: delivery_user
+      POSTGRES_PASSWORD: delivery_password
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    ports:
+      - "5433:5432"
+
+    networks:
+      - delivery-network
+
+
+  migration:
+    build:
+      context: ./src
+      dockerfile: Delivery.Web/Dockerfile.migration
+
+    command:
+      [
+        "database",
+        "update",
+        "--project",
+        "Delivery.Infrastructure",
+        "--startup-project",
+        "Delivery.Web"
+      ]
+
+    environment:
+      ConnectionStrings__DefaultConnection: >
+        Host=postgres;
+        Port=5432;
+        Database=delivery;
+        Username=delivery_user;
+        Password=delivery_password
+    
+    networks:
+      - delivery-network
+
+    depends_on:
+      - postgres
+
+
+  backend:
+    build:
+      context: ./src
+      dockerfile: Delivery.Web/Dockerfile
+
+    container_name: delivery-web
+
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+
+      ConnectionStrings__DefaultConnection: >
+        Host=postgres;
+        Port=5432;
+        Database=delivery;
+        Username=delivery_user;
+        Password=delivery_password
+
+    depends_on:
+      - migration
+
+    ports:
+      - "8080:8080"
+
+    networks:
+      - delivery-network
+
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+
+    container_name: delivery-ui
+
+    environment:
+      BACKEND_UPSTREAM: http://backend:8080
+
+    depends_on:
+      - backend
+
+    ports:
+      - "3000:80"
+
+    networks:
+      - delivery-network
+
+
+
+volumes:
+  postgres_data:
+
+
+networks:
+  delivery-network:
+    driver: bridge
