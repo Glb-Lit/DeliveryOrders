@@ -1,32 +1,50 @@
-﻿using Delivery.Web.DTOs;
-using FluentValidation;
+﻿using FluentValidation;
+using Delivery.Web.DTOs;
 
 namespace Delivery.Web.Validators;
 
-public class CreateOrderRequestValidator : AbstractValidator<CreateOrderRequest>
+public class CreateOrderRequestValidator
+    : AbstractValidator<CreateOrderRequest>
 {
     public CreateOrderRequestValidator()
     {
         RuleFor(x => x.SenderCity)
             .NotEmpty()
-            .MaximumLength(100);
+            .MaximumLength(100)
+            .Matches(@"^[А-Яа-яA-Za-z\s\-]+$")
+            .WithMessage("The city name can contain only letters, spaces, and hyphens");
 
-        RuleFor(x => x.SenderAddress)
-            .NotEmpty()
-            .MaximumLength(200);
 
         RuleFor(x => x.ReceiverCity)
             .NotEmpty()
-            .MaximumLength(100);
+            .MaximumLength(100)
+            .Matches(@"^[А-Яа-яA-Za-z\s\-]+$")
+            .WithMessage("The city name can contain only letters, spaces, and hyphens");
+
+
+        RuleFor(x => x.SenderAddress)
+            .NotEmpty()
+            .MinimumLength(5)
+            .MaximumLength(200)
+            .Matches(@"^[А-Яа-яA-Za-z0-9\s\.,\-\/]+$")
+            .WithMessage("Invalid characters in the address");
+
 
         RuleFor(x => x.ReceiverAddress)
             .NotEmpty()
-            .MaximumLength(200);
+            .MinimumLength(5)
+            .MaximumLength(200)
+            .Matches(@"^[А-Яа-яA-Za-z0-9\s\.,\-\/]+$")
+            .WithMessage("Invalid characters in the address");
+
 
         RuleFor(x => x.Weight)
-            .GreaterThan(0);
+            .GreaterThan(0)
+            .LessThanOrEqualTo(10000);
+
 
         RuleFor(x => x.PickupDate)
-            .GreaterThanOrEqualTo(DateOnly.FromDateTime(DateTime.Today));
+            .GreaterThanOrEqualTo(DateOnly.FromDateTime(DateTime.UtcNow))
+            .WithMessage("Pickup date cannot be in the past");
     }
 }
