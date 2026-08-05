@@ -11,7 +11,7 @@ export function App() {
         <Route path="/" element={<Navigate to="/orders" replace />} />
         <Route path="/orders" element={<OrdersListPage />} />
         <Route path="/orders/create" element={<CreateOrderPage />} />
-        <Route path="/orders/:orderId" element={<OrderDetailsPage />} />
+        <Route path="/orders/:orderNumber" element={<OrderDetailsPage />} />
         <Route path="*" element={<Navigate to="/orders" replace />} />
       </Route>
     </Routes>

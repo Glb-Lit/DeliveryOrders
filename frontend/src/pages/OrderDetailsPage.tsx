@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { extractErrorMessage } from '../api/http'
-import { getOrderById } from '../api/ordersApi'
+import { getOrderByNumber } from '../api/ordersApi'
 import { ErrorMessage } from '../components/ErrorMessage'
 import { LoadingState } from '../components/LoadingState'
 import { PageHeader } from '../components/PageHeader'
@@ -9,19 +9,19 @@ import { formatPickupDate } from '../mappings/orderMappings'
 import type { Order } from '../types/order'
 
 export function OrderDetailsPage() {
-  const { orderId } = useParams<{ orderId: string }>()
+  const { orderNumber } = useParams<{ orderNumber: string }>()
   const [order, setOrder] = useState<Order | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!orderId) return
+    if (!orderNumber) return
 
     let isMounted = true
     setIsLoading(true)
     setError(null)
 
-    getOrderById(orderId)
+    getOrderByNumber(orderNumber)
       .then((data) => {
         if (isMounted) setOrder(data)
       })
@@ -35,7 +35,7 @@ export function OrderDetailsPage() {
     return () => {
       isMounted = false
     }
-  }, [orderId])
+  }, [orderNumber])
 
   if (isLoading) return <LoadingState label="Loading order…" />
 

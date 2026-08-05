@@ -8,7 +8,6 @@ export interface CreateOrderRequest {
 }
 
 export interface Order {
-  id: string
   orderNumber: string
   senderCity: string
   senderAddress: string

@@ -74,8 +74,8 @@ export function OrdersListPage() {
         <>
           <ul className="order-list">
             {pageOrders.map((order) => (
-              <li key={order.id} className="order-list__item">
-                <Link to={`/orders/${order.id}`} className="order-list__link">
+              <li key={order.orderNumber} className="order-list__item">
+                <Link to={`/orders/${order.orderNumber}`} className="order-list__link">
                   <OrderCard order={order} />
                 </Link>
               </li>

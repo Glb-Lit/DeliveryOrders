@@ -70,7 +70,7 @@ export function CreateOrderPage() {
 
     try {
       const created = await createOrder(toCreateOrderRequest(form))
-      navigate(`/orders/${created.id}`)
+      navigate(`/orders/${created.orderNumber}`)
     } catch (err) {
       setSubmitError(extractErrorMessage(err))
     } finally {

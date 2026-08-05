@@ -11,7 +11,7 @@ export async function getOrders(): Promise<Order[]> {
   return data
 }
 
-export async function getOrderById(orderId: string): Promise<Order> {
-  const { data } = await httpClient.get<Order>(`/api/orders/${orderId}`)
+export async function getOrderByNumber(orderNumber: string): Promise<Order> {
+  const { data } = await httpClient.get<Order>(`/api/orders/${orderNumber}`)
   return data
 }
