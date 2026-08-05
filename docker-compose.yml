@@ -54,7 +54,7 @@ services:
     container_name: delivery-web
 
     environment:
-      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_ENVIRONMENT: Production
 
       ConnectionStrings__DefaultConnection: >
         Host=postgres;
