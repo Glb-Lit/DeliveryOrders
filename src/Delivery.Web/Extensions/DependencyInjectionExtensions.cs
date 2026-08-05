@@ -1,16 +1,27 @@
 ﻿using Delivery.Application.Interfaces;
 using Delivery.Application.Services;
-using Delivery.Core.Entities;
 using Delivery.Core.Interfaces;
 using Delivery.Infrastructure.Data;
 using Delivery.Infrastructure.Repositories;
+using Delivery.Web.Validators;
+using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 
 namespace Delivery.Web.Extensions;
 
 public static class DependencyInjectionExtensions
 {
+    public static IServiceCollection AddValidators(
+        this IServiceCollection services
+        )
+    {
+        services
+            .AddValidatorsFromAssemblyContaining<CreateOrderRequestValidator>();
 
+        services.AddScoped<OrderNumberValidator>();
+
+        return services;
+    }
 
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services,
