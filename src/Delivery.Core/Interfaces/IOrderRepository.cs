@@ -8,7 +8,5 @@ public interface IOrderRepository
 
     Task<IReadOnlyList<Order>> GetAllAsync();
 
-    Task<Order?> GetByIdAsync(Guid id);
-
     Task<Order?> GetByOrderNumberAsync(string orderNumber);
 }

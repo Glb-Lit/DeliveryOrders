@@ -10,7 +10,5 @@ public interface IOrderService
 
     public Task<IReadOnlyList<Order>> GetAllOrdersAsync();
 
-    public Task<Order?> GetOrderByIdAsync(Guid id);
-
     public Task<Order?> GetOrderByNumberAsync(string orderNumber);
 }

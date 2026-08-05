@@ -21,11 +21,6 @@ public class OrderService(IOrderRepository repository) : IOrderService
         return await _repository.GetAllAsync();
     }
 
-    public async Task<Order?> GetOrderByIdAsync(Guid id)
-    {
-        return await _repository.GetByIdAsync(id);
-    }
-
     public async Task<Order?> GetOrderByNumberAsync(string orderNumber)
     {
         return await _repository.GetByOrderNumberAsync(orderNumber);

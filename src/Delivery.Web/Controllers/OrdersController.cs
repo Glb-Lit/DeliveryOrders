@@ -37,8 +37,8 @@ public class OrdersController(
         var response = order.ToGetOrderResponseDto();
 
         return CreatedAtAction(
-            nameof(GetOrderById),
-            new { orderId = order.Id },
+            nameof(GetOrderByNumber),
+            new { orderId = order.OrderNumber },
             response);
     }
 
@@ -51,19 +51,6 @@ public class OrdersController(
             .ToList();
 
         return Ok(orders);
-    }
-
-
-    [HttpGet("{orderId:guid}")]
-    public async Task<ActionResult<GetOrderResponse>> GetOrderById(
-        Guid orderId)
-    {
-        var order = await _orderService.GetOrderByIdAsync(orderId);
-
-        if (order is null)
-            return NotFound();
-
-        return Ok(order.ToGetOrderResponseDto());
     }
 
     [HttpGet("{orderNumber}")]

@@ -23,7 +23,6 @@ public static class OrderMappings
     {
         return new GetOrderResponse()
         {
-            Id = order.Id,
             OrderNumber = order.OrderNumber,
             SenderCity = order.SenderCity,
             SenderAddress = order.SenderAddress,

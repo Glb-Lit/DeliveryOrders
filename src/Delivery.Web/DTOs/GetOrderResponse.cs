@@ -2,7 +2,6 @@
 
 public class GetOrderResponse
 {
-    public required Guid Id { get; set; }
     public required string OrderNumber { get; set; }
     public required string SenderCity { get; set; }
     public required string SenderAddress { get; set; }

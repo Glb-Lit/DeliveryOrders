@@ -25,12 +25,6 @@ public class OrderRepository(ApplicationDbContext dbContext) : IOrderRepository
             .ToListAsync();
     }
 
-    public async Task<Order?> GetByIdAsync(Guid id)
-    {
-        return await _dbContext.Orders
-            .FirstOrDefaultAsync(order => order.Id == id);
-    }
-
     public async Task<Order?> GetByOrderNumberAsync(string orderNumber)
     {
         return await _dbContext.Orders
