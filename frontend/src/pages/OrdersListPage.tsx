@@ -6,18 +6,26 @@ import { ErrorMessage } from '../components/ErrorMessage'
 import { LoadingState } from '../components/LoadingState'
 import { OrderCard } from '../components/OrderCard'
 import { PageHeader } from '../components/PageHeader'
+import { Pagination } from '../components/Pagination'
 import type { Order } from '../types/order'
+
+const PAGE_SIZE = 25
 
 export function OrdersListPage() {
   const [orders, setOrders] = useState<Order[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
+  const [page, setPage] = useState(1)
+
+  const totalPages = Math.max(1, Math.ceil(orders.length / PAGE_SIZE))
+  const pageOrders = orders.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
 
   useEffect(() => {
     let isMounted = true
     setIsLoading(true)
     setError(null)
+    setPage(1)
 
     getOrders()
       .then((data) => {
@@ -63,15 +71,18 @@ export function OrdersListPage() {
           <span>Create your first delivery order to get started.</span>
         </div>
       ) : (
-        <ul className="order-list">
-          {orders.map((order) => (
-            <li key={order.id} className="order-list__item">
-              <Link to={`/orders/${order.id}`} className="order-list__link">
-                <OrderCard order={order} />
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul className="order-list">
+            {pageOrders.map((order) => (
+              <li key={order.id} className="order-list__item">
+                <Link to={`/orders/${order.id}`} className="order-list__link">
+                  <OrderCard order={order} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Pagination page={page} totalPages={totalPages} onChange={setPage} />
+        </>
       )}
     </>
   )
