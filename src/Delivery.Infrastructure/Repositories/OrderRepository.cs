@@ -21,6 +21,7 @@ public class OrderRepository(ApplicationDbContext dbContext) : IOrderRepository
     {
         return await _dbContext.Orders
             .AsNoTracking()
+            .OrderByDescending(x => x.CreatedAt)
             .ToListAsync();
     }
 
