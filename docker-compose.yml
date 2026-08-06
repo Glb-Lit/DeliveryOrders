@@ -12,6 +12,17 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U delivery_user -d delivery"
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
     networks:
       - delivery-network
 
@@ -38,13 +49,13 @@ services:
         Database=delivery;
         Username=delivery_user;
         Password=delivery_password
-    
-    networks:
-      - delivery-network
 
     depends_on:
-      - postgres
-
+      postgres:
+        condition: service_healthy  
+  
+    networks:
+      - delivery-network
 
   backend:
     build:
