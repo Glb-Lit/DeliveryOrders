@@ -8,7 +8,7 @@ export interface ApiErrorInfo {
 }
 
 const USER_MESSAGES: Record<string, string> = {
-  VALIDATION_ERROR: 'Please check the entered data.',
+  VALIDATION_ERROR: 'Validation failed.',
   INVALID_ORDER_NUMBER: 'Invalid order number format.',
   ORDER_NOT_FOUND: 'Order not found.',
   INTERNAL_SERVER_ERROR: 'Something went wrong. Please try again later.',

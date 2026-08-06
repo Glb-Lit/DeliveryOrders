@@ -37,7 +37,7 @@ public class OrdersController(
 
         return CreatedAtAction(
             nameof(GetOrderByNumber),
-            new { orderId = order.OrderNumber },
+            new { orderNumber = order.OrderNumber },
             response);
     }
 

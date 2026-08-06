@@ -36,7 +36,7 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IE
         var errors = exception.Errors
             .Select(e => new ApiErrorField
             {
-                Field = e.PropertyName,
+                Field = ToCamelCasePath(e.PropertyName),
                 Message = e.ErrorMessage
             })
             .ToList();
@@ -66,5 +66,13 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IE
             500,
             "An unexpected error occurred.",
             "INTERNAL_SERVER_ERROR");
+    }
+
+    private static string ToCamelCasePath(string propertyName)
+    {
+        return string.Join(
+            ".",
+            propertyName.Split('.').Select(segment =>
+                char.ToLowerInvariant(segment[0]) + segment.Substring(1)));
     }
 }
