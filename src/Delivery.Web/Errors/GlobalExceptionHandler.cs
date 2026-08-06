@@ -30,8 +30,8 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IE
     private ApiErrorResponse HandleValidation(ValidationException exception)
     {
         _logger.LogWarning(
-            "Validation failed: {ErrorCount} error(s).",
-            exception.Errors.Count());
+            "Validation failed. Errors: {@Errors}",
+            exception.Errors);
 
         var errors = exception.Errors
             .Select(e => new ApiErrorField

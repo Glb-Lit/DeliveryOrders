@@ -2,7 +2,6 @@
 
 WORKDIR /src
 
-# Сначала копируем csproj для кеширования restore
 COPY ["Delivery.Core/Delivery.Core.csproj", "Delivery.Core/"]
 COPY ["Delivery.Infrastructure/Delivery.Infrastructure.csproj", "Delivery.Infrastructure/"]
 COPY ["Delivery.Application/Delivery.Application.csproj", "Delivery.Application/"]
@@ -10,11 +9,9 @@ COPY ["Delivery.Web/Delivery.Web.csproj", "Delivery.Web/"]
 
 RUN dotnet restore "./Delivery.Web/Delivery.Web.csproj"
 
-# Теперь весь исходный код
 COPY . .
 
-# Устанавливаем EF CLI
-RUN dotnet tool install --global dotnet-ef
+RUN dotnet tool install --global dotnet-ef --version 9.0.18
 
 ENV PATH="${PATH}:/root/.dotnet/tools"
 
