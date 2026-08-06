@@ -3,6 +3,7 @@ using Delivery.Application.Services;
 using Delivery.Core.Interfaces;
 using Delivery.Infrastructure.Data;
 using Delivery.Infrastructure.Repositories;
+using Delivery.Web.Errors;
 using Delivery.Web.Validators;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
@@ -23,6 +24,17 @@ public static class DependencyInjectionExtensions
         return services;
     }
 
+    public static IServiceCollection AddExceptionHandling(
+    this IServiceCollection services)
+    {
+        services
+            .AddExceptionHandler<GlobalExceptionHandler>()
+            .AddProblemDetails();
+
+        return services;
+    }
+
+
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services,
         IConfiguration configuration
@@ -30,10 +42,19 @@ public static class DependencyInjectionExtensions
     {
         services.AddDatabase(configuration);
         services.AddScoped<IOrderRepository, OrderRepository>();
-        services.AddScoped<IOrderService, OrderService>();
          
         return services;
     }
+
+    public static IServiceCollection AddServices(
+    this IServiceCollection services
+    )
+    {
+        services.AddScoped<IOrderService, OrderService>();
+
+        return services;
+    }
+
 
     private static IServiceCollection AddDatabase(
     this IServiceCollection services,

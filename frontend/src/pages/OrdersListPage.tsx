@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { extractErrorMessage } from '../api/http'
+import { resolveApiError } from '../api/errors'
 import { getOrders } from '../api/ordersApi'
 import { ErrorMessage } from '../components/ErrorMessage'
 import { LoadingState } from '../components/LoadingState'
@@ -32,7 +32,7 @@ export function OrdersListPage() {
         if (isMounted) setOrders(data)
       })
       .catch((err: unknown) => {
-        if (isMounted) setError(extractErrorMessage(err))
+        if (isMounted) setError(resolveApiError(err).message)
       })
       .finally(() => {
         if (isMounted) setIsLoading(false)

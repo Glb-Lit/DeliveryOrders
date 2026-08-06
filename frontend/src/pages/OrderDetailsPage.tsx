@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { extractErrorMessage } from '../api/http'
+import { resolveApiError } from '../api/errors'
 import { getOrderByNumber } from '../api/ordersApi'
 import { ErrorMessage } from '../components/ErrorMessage'
 import { LoadingState } from '../components/LoadingState'
@@ -15,7 +15,11 @@ export function OrderDetailsPage() {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!orderNumber) return
+    if (!orderNumber) {
+      setError('Order not found.')
+      setIsLoading(false)
+      return
+    }
 
     let isMounted = true
     setIsLoading(true)
@@ -26,7 +30,7 @@ export function OrderDetailsPage() {
         if (isMounted) setOrder(data)
       })
       .catch((err: unknown) => {
-        if (isMounted) setError(extractErrorMessage(err))
+        if (isMounted) setError(resolveApiError(err).message)
       })
       .finally(() => {
         if (isMounted) setIsLoading(false)

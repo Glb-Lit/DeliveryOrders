@@ -1,19 +1,26 @@
+using Delivery.Web.Errors;
 using Delivery.Web.Extensions;
-using System.Text.RegularExpressions;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services
+    .AddInfrastructure(builder.Configuration)
+    .AddServices();
 
-builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services
+    .AddValidators()
+    .AddExceptionHandling();
 
-builder.Services.AddValidators();
-
-builder.Services.AddControllers();
-
+builder.Services
+    .AddControllers()
+    .ConfigureApiErrorHandling();
 
 builder.Services.AddSwaggerGen();
 
+
 var app = builder.Build();
+
+app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {

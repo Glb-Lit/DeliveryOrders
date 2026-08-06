@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { extractErrorMessage } from '../api/http'
+import { resolveApiError } from '../api/errors'
 import { createOrder } from '../api/ordersApi'
 import { ErrorMessage } from '../components/ErrorMessage'
 import { FormField } from '../components/FormField'
@@ -72,7 +72,18 @@ export function CreateOrderPage() {
       const created = await createOrder(toCreateOrderRequest(form))
       navigate(`/orders/${created.orderNumber}`)
     } catch (err) {
-      setSubmitError(extractErrorMessage(err))
+      const info = resolveApiError(err)
+      setSubmitError(info.message)
+
+      if (info.fieldErrors.length > 0) {
+        const fieldErrors: Partial<Record<keyof OrderFormState, string>> = {}
+        for (const fieldError of info.fieldErrors) {
+          if (fieldError.field in EMPTY_ERRORS) {
+            fieldErrors[fieldError.field as keyof OrderFormState] = fieldError.message
+          }
+        }
+        setErrors(fieldErrors)
+      }
     } finally {
       setIsSubmitting(false)
     }

@@ -1,11 +1,10 @@
 ﻿using Delivery.Application.Interfaces;
 using Delivery.Web.DTOs;
+using Delivery.Web.Errors.Exceptions;
 using Delivery.Web.Mappings;
 using Delivery.Web.Validators;
 using FluentValidation;
-using FluentValidation.Results;
 using Microsoft.AspNetCore.Mvc;
-using System.ComponentModel.DataAnnotations;
 
 namespace Delivery.Web.Controllers;
 
@@ -29,7 +28,7 @@ public class OrdersController(
 
         if (!validationResult.IsValid)
         {
-            return BadRequest(validationResult.Errors);
+            throw new ValidationException(validationResult.Errors);
         }
 
         var order = await _orderService.CreateOrderAsync(orderRequest.ToEntity());
@@ -59,16 +58,15 @@ public class OrdersController(
     {
         if (!_validatorOrderNumber.IsValid(orderNumber))
         {
-            return BadRequest(new
-            {
-                message = "Invalid order number format"
-            });
+            throw new InvalidOrderNumberException();
         }
 
         var order = await _orderService.GetOrderByNumberAsync(orderNumber);
 
         if (order is null)
-            return NotFound();
+        {
+            throw new OrderNotFoundException();
+        }
 
         return Ok(order.ToGetOrderResponseDto());
     }
