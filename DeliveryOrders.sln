@@ -13,6 +13,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Delivery.Infrastructure", "
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Delivery.Web", "src\Delivery.Web\Delivery.Web.csproj", "{3301010F-D6F8-4A4F-85D9-3255B79686B4}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Delivery.IntegrationTests", "tests\Delivery.IntegrationTests\Delivery.IntegrationTests.csproj", "{691395F8-474B-5C95-0307-36CF590382FF}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{49DD91AE-877C-4321-9FA9-480D8E9B642C}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -35,6 +39,10 @@ Global
 		{3301010F-D6F8-4A4F-85D9-3255B79686B4}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{3301010F-D6F8-4A4F-85D9-3255B79686B4}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{3301010F-D6F8-4A4F-85D9-3255B79686B4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{691395F8-474B-5C95-0307-36CF590382FF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{691395F8-474B-5C95-0307-36CF590382FF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{691395F8-474B-5C95-0307-36CF590382FF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{691395F8-474B-5C95-0307-36CF590382FF}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -44,6 +52,7 @@ Global
 		{999D369F-2193-606C-1B26-5540E3964C08} = {36D591C7-65C7-A0D1-1CBC-10CDE441BDC8}
 		{E3308C59-6187-89D8-DCB0-DFC7512569AE} = {36D591C7-65C7-A0D1-1CBC-10CDE441BDC8}
 		{3301010F-D6F8-4A4F-85D9-3255B79686B4} = {36D591C7-65C7-A0D1-1CBC-10CDE441BDC8}
+		{691395F8-474B-5C95-0307-36CF590382FF} = {49DD91AE-877C-4321-9FA9-480D8E9B642C}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {A84FA937-6634-400F-B782-CCA9CA74A314}

@@ -1,0 +1,22 @@
+# Оверлей для интеграционных тестов: публикует порты backend и postgres на хост.
+#
+# Запуск тестовой инфраструктуры:
+#   docker compose -f docker-compose.yml -f docker-compose.test.yml -p delivery-tests up -d --build postgres migration backend
+#
+# Запуск тестов (на хосте):
+#   dotnet test tests/Delivery.IntegrationTests
+#
+# Остановка с удалением тестовой БД:
+#   docker compose -f docker-compose.yml -f docker-compose.test.yml -p delivery-tests down -v
+#
+# Порт 5433 выбран, чтобы не конфликтовать с локальным PostgreSQL на 5432.
+
+services:
+
+  postgres:
+    ports:
+      - "5433:5432"
+
+  backend:
+    ports:
+      - "8080:8080"
