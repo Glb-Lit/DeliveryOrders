@@ -212,6 +212,13 @@ body {
   font-weight: 500;
 }
 
+.order-card__created {
+  display: block;
+  font-size: 12px;
+  color: var(--color-text-muted);
+  margin-top: 2px;
+}
+
 .order-card__route {
   display: grid;
   grid-template-columns: 1fr 1fr;
