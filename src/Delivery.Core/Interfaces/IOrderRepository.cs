@@ -6,7 +6,7 @@ public interface IOrderRepository
 {
     Task<Order> AddAsync(Order order);
 
-    Task<IReadOnlyList<Order>> GetAllAsync();
+    Task<PagedResult<Order>> GetPagedAsync(int page, int pageSize);
 
     Task<Order?> GetByOrderNumberAsync(string orderNumber);
 

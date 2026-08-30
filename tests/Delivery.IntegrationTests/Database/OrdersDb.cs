@@ -115,6 +115,32 @@ public sealed class OrdersDb
         await command.ExecuteNonQueryAsync();
     }
 
+    /// <summary>Массовая вставка N заказов с уникальными номерами (для тестов пагинации).</summary>
+    public async Task<List<string>> InsertOrdersAsync(int count)
+    {
+        var numbers = new List<string>(count);
+
+        await using var connection = new NpgsqlConnection(_connectionString);
+        await connection.OpenAsync();
+
+        for (var i = 0; i < count; i++)
+        {
+            var number = $"BULK-{i:D6}";
+            numbers.Add(number);
+
+            await using var command = new NpgsqlCommand("""
+                INSERT INTO "Orders" ("OrderNumber", "SenderCity", "SenderAddress",
+                                      "ReceiverCity", "ReceiverAddress", "Weight", "PickupDate")
+                VALUES (@orderNumber, 'Москва', 'ул. Тверская, д. 1',
+                        'Казань', 'ул. Баумана, д. 5', 1.0, CURRENT_DATE)
+                """, connection);
+            command.Parameters.AddWithValue("orderNumber", number);
+            await command.ExecuteNonQueryAsync();
+        }
+
+        return numbers;
+    }
+
     public async Task<object?> ExecuteScalarAsync(string sql)
     {
         await using var connection = new NpgsqlConnection(_connectionString);

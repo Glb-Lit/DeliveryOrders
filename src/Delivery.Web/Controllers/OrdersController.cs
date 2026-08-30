@@ -42,14 +42,21 @@ public class OrdersController(
     }
 
 
-    [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<GetOrderResponse>>> GetAllOrders()
-    {
-        var orders = (await _orderService.GetAllOrdersAsync())
-            .Select(o => o.ToGetOrderResponseDto())
-            .ToList();
+    private const int DefaultPageSize = 20;
+    private const int MaxPageSize = 100;
 
-        return Ok(orders);
+    [HttpGet]
+    public async Task<ActionResult<GetOrdersPagedResponse>> GetAllOrders(
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = DefaultPageSize)
+    {
+        if (page < 1) page = 1;
+        if (pageSize < 1) pageSize = 1;
+        if (pageSize > MaxPageSize) pageSize = MaxPageSize;
+
+        var paged = await _orderService.GetOrdersPagedAsync(page, pageSize);
+
+        return Ok(paged.ToPagedResponse());
     }
 
     [HttpGet("{orderNumber}")]

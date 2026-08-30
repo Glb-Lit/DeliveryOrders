@@ -49,12 +49,15 @@ public sealed class DeliveryApiClient : IDisposable
     public Task<HttpResponseMessage> SendGetAllOrdersAsync() =>
         _httpClient.GetAsync("/api/orders");
 
-    public async Task<IReadOnlyList<OrderResponse>> GetAllOrdersAsync()
+    public Task<HttpResponseMessage> SendGetOrdersPagedAsync(int page, int pageSize) =>
+        _httpClient.GetAsync($"/api/orders?page={page}&pageSize={pageSize}");
+
+    public async Task<PagedOrderResponse> GetOrdersPagedAsync(int page = 1, int pageSize = 20)
     {
-        var response = await SendGetAllOrdersAsync();
+        var response = await SendGetOrdersPagedAsync(page, pageSize);
         response.EnsureSuccessStatusCode();
 
-        return (await response.Content.ReadFromJsonAsync<List<OrderResponse>>(JsonOptions))!;
+        return (await response.Content.ReadFromJsonAsync<PagedOrderResponse>(JsonOptions))!;
     }
 
     public async Task<string> GetAllOrdersRawAsync()

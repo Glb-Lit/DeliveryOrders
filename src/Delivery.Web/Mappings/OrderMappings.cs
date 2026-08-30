@@ -1,4 +1,5 @@
-﻿using Delivery.Core.Entities;
+﻿using Delivery.Core;
+using Delivery.Core.Entities;
 using Delivery.Web.DTOs;
 
 namespace Delivery.Web.Mappings;
@@ -32,6 +33,18 @@ public static class OrderMappings
 
             Weight = order.Weight,
             PickupDate = order.PickupDate
+        };
+    }
+
+    public static GetOrdersPagedResponse ToPagedResponse(this PagedResult<Order> paged)
+    {
+        return new GetOrdersPagedResponse
+        {
+            Items = paged.Items.Select(o => o.ToGetOrderResponseDto()).ToList(),
+            Page = paged.Page,
+            PageSize = paged.PageSize,
+            TotalCount = paged.TotalCount,
+            TotalPages = paged.TotalPages
         };
     }
 }

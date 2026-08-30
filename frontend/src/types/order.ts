@@ -25,3 +25,11 @@ export interface OrderFormState {
   weight: string
   pickupDate: string
 }
+
+export interface PagedResponse<T> {
+  items: T[]
+  page: number
+  pageSize: number
+  totalCount: number
+  totalPages: number
+}
