@@ -1,5 +1,7 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using Delivery.IntegrationTests.Builders;
 using Delivery.IntegrationTests.Fixtures;
@@ -113,5 +115,41 @@ public sealed class CreateOrderTests(DeliveryStackFixture stack)
         var response = await stack.Api.SendCreateOrderAsync(request);
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task CreateOrder_ResponseBodyContainsCreatedAt()
+    {
+        var response = await stack.Api.SendCreateOrderAsync(new CreateOrderRequestBuilder().Build());
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<OrderResponse>(DeliveryApiClient.JsonOptions);
+        Assert.NotNull(body);
+
+        Assert.NotEqual(default(DateTime), body.CreatedAt);
+        Assert.Equal(DateTimeKind.Utc, body.CreatedAt.Kind);
+
+        // Допуск на рассинхрон часов контейнера и хоста.
+        var now = DateTime.UtcNow;
+        Assert.InRange(body.CreatedAt, now.AddHours(-1), now.AddHours(1));
+    }
+
+    [Fact]
+    public async Task CreateOrder_CreatedAtSerializedAsIso8601()
+    {
+        var response = await stack.Api.SendCreateOrderAsync(new CreateOrderRequestBuilder().Build());
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var rawJson = await response.Content.ReadAsStringAsync();
+
+        using var document = JsonDocument.Parse(rawJson);
+        var createdAtValue = document.RootElement.GetProperty("createdAt").GetString();
+
+        Assert.NotNull(createdAtValue);
+        Assert.EndsWith("Z", createdAtValue);
+
+        var parsed = DateTime.Parse(
+            createdAtValue, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
+        Assert.Equal(DateTimeKind.Utc, parsed.Kind);
     }
 }

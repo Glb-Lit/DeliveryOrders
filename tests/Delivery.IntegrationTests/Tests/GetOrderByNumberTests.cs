@@ -64,4 +64,47 @@ public sealed class GetOrderByNumberTests(DeliveryStackFixture stack)
         Assert.NotNull(body);
         Assert.Equal("INVALID_ORDER_NUMBER", body.ErrorCode);
     }
+
+    [Fact]
+    public async Task GetOrder_ByExistingNumber_ResponseContainsCreatedAt()
+    {
+        var request = new CreateOrderRequestBuilder()
+            .WithSenderCity("Москва")
+            .WithSenderAddress("ул. Тверская, д. 1")
+            .WithReceiverCity("Казань")
+            .WithReceiverAddress("ул. Баумана, д. 5")
+            .WithWeight(2.75m)
+            .WithPickupDate(DateOnly.FromDateTime(DateTime.UtcNow.AddDays(3)))
+            .Build();
+        var created = await stack.Api.CreateOrderAsync(request);
+
+        var response = await stack.Api.SendGetOrderAsync(created.OrderNumber);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<OrderResponse>(DeliveryApiClient.JsonOptions);
+        Assert.NotNull(body);
+
+        Assert.NotEqual(default(DateTime), body.CreatedAt);
+        Assert.Equal(DateTimeKind.Utc, body.CreatedAt.Kind);
+
+        // Допуск на рассинхрон часов контейнера и хоста (как в DatabaseConstraintsTests).
+        var now = DateTime.UtcNow;
+        Assert.InRange(body.CreatedAt, now.AddHours(-1), now.AddHours(1));
+    }
+
+    [Fact]
+    public async Task GetOrder_CreatedAtMatchesDatabaseRow()
+    {
+        var request = new CreateOrderRequestBuilder().WithWeight(3.5m).Build();
+        var created = await stack.Api.CreateOrderAsync(request);
+
+        var response = await stack.Api.SendGetOrderAsync(created.OrderNumber);
+        var body = await response.Content.ReadFromJsonAsync<OrderResponse>(DeliveryApiClient.JsonOptions);
+
+        var row = await stack.Db.FindByOrderNumberAsync(created.OrderNumber);
+
+        Assert.NotNull(body);
+        Assert.NotNull(row);
+        Assert.Equal(row.CreatedAt, body.CreatedAt);
+    }
 }

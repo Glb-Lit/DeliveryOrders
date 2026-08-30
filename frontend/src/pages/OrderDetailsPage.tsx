@@ -5,7 +5,7 @@ import { getOrderByNumber } from '../api/ordersApi'
 import { ErrorMessage } from '../components/ErrorMessage'
 import { LoadingState } from '../components/LoadingState'
 import { PageHeader } from '../components/PageHeader'
-import { formatPickupDate } from '../mappings/orderMappings'
+import { formatCreatedAt, formatPickupDate } from '../mappings/orderMappings'
 import type { Order } from '../types/order'
 
 export function OrderDetailsPage() {
@@ -100,6 +100,10 @@ export function OrderDetailsPage() {
             <div>
               <dt>Order number</dt>
               <dd>{order.orderNumber}</dd>
+            </div>
+            <div>
+              <dt>Created at</dt>
+              <dd>{formatCreatedAt(order.createdAt)}</dd>
             </div>
           </dl>
         </section>

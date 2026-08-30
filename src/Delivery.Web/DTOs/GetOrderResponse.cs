@@ -11,4 +11,6 @@ public class GetOrderResponse
 
     public required decimal Weight { get; set; }
     public required DateOnly PickupDate { get; set; }
+
+    public required DateTime CreatedAt { get; set; }
 }

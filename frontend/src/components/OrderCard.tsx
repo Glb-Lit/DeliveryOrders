@@ -1,5 +1,5 @@
 import type { Order } from '../types/order'
-import { formatPickupDate } from '../mappings/orderMappings'
+import { formatCreatedAt, formatPickupDate } from '../mappings/orderMappings'
 
 interface OrderCardProps {
   order: Order
@@ -9,7 +9,10 @@ export function OrderCard({ order }: OrderCardProps) {
   return (
     <article className="order-card">
       <header className="order-card__header">
-        <span className="order-card__number">{order.orderNumber}</span>
+        <div>
+          <span className="order-card__number">{order.orderNumber}</span>
+          <span className="order-card__created">{formatCreatedAt(order.createdAt)}</span>
+        </div>
         <span className="order-card__weight">{order.weight} kg</span>
       </header>
 

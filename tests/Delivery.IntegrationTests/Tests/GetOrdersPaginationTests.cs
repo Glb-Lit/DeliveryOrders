@@ -87,7 +87,7 @@ public sealed class GetOrdersPaginationTests(DeliveryStackFixture stack)
         Assert.Equal(
             new[]
             {
-                "orderNumber", "pickupDate", "receiverAddress",
+                "createdAt", "orderNumber", "pickupDate", "receiverAddress",
                 "receiverCity", "senderAddress", "senderCity", "weight"
             },
             propertyNames);

@@ -15,6 +15,7 @@ export interface Order {
   receiverAddress: string
   weight: number
   pickupDate: string
+  createdAt: string
 }
 
 export interface OrderFormState {
