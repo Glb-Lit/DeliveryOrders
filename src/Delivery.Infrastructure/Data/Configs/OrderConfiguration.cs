@@ -2,7 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Delivery.Infrastructure.Configurations;
+namespace Delivery.Infrastructure.Data.Configs;
 
 public class OrderConfiguration : IEntityTypeConfiguration<Order>
 {

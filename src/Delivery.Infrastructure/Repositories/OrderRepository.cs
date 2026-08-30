@@ -10,11 +10,9 @@ namespace Delivery.Infrastructure.Repositories;
 
 public class OrderRepository(ApplicationDbContext dbContext) : IOrderRepository
 {
-    private readonly ApplicationDbContext _dbContext = dbContext;
-
     public async Task<Order> InsertAsync(Order order, CancellationToken ct = default)
     {
-        var connection = (NpgsqlConnection)_dbContext.Database.GetDbConnection();
+        var connection = (NpgsqlConnection)dbContext.Database.GetDbConnection();
 
         if (connection.State != System.Data.ConnectionState.Open)
             await connection.OpenAsync(ct);
@@ -65,7 +63,7 @@ public class OrderRepository(ApplicationDbContext dbContext) : IOrderRepository
 
     public async Task<PagedResult<Order>> GetPagedAsync(int page, int pageSize, CancellationToken ct = default)
     {
-        var query = _dbContext.Orders
+        var query = dbContext.Orders
             .AsNoTracking()
             .OrderByDescending(x => x.CreatedAt)
             .ThenByDescending(x => x.Id);
@@ -88,7 +86,7 @@ public class OrderRepository(ApplicationDbContext dbContext) : IOrderRepository
 
     public async Task<Order?> GetByOrderNumberAsync(string orderNumber, CancellationToken ct = default)
     {
-        return await _dbContext.Orders
+        return await dbContext.Orders
             .FirstOrDefaultAsync(order => order.OrderNumber == orderNumber, ct);
     }
 }

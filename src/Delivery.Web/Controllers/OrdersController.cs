@@ -11,28 +11,24 @@ namespace Delivery.Web.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 public class OrdersController(
-    IOrderService orderService, 
+    IOrderService orderService,
     IValidator<CreateOrderRequest> validatorCreateOrderRequest,
     OrderNumberValidator validatorOrderNumber
     ) : ControllerBase
 {
-    private readonly IOrderService _orderService = orderService;
-    private readonly IValidator<CreateOrderRequest> _validatorCreateOrderRequest = validatorCreateOrderRequest;
-    private readonly OrderNumberValidator _validatorOrderNumber = validatorOrderNumber;
-
     [HttpPost]
     public async Task<ActionResult<GetOrderResponse>> CreateOrder(
         [FromBody] CreateOrderRequest orderRequest,
         CancellationToken ct)
     {
-        var validationResult = await _validatorCreateOrderRequest.ValidateAsync(orderRequest, ct);
+        var validationResult = await validatorCreateOrderRequest.ValidateAsync(orderRequest, ct);
 
         if (!validationResult.IsValid)
         {
             throw new ValidationException(validationResult.Errors);
         }
 
-        var order = await _orderService.CreateOrderAsync(orderRequest.ToEntity(), ct);
+        var order = await orderService.CreateOrderAsync(orderRequest.ToEntity(), ct);
 
         var response = order.ToGetOrderResponseDto();
 
@@ -56,7 +52,7 @@ public class OrdersController(
         if (pageSize < 1) pageSize = 1;
         if (pageSize > MaxPageSize) pageSize = MaxPageSize;
 
-        var paged = await _orderService.GetOrdersPagedAsync(page, pageSize, ct);
+        var paged = await orderService.GetOrdersPagedAsync(page, pageSize, ct);
 
         return Ok(paged.ToPagedResponse());
     }
@@ -66,12 +62,12 @@ public class OrdersController(
         [FromRoute] string orderNumber,
         CancellationToken ct = default)
     {
-        if (!_validatorOrderNumber.IsValid(orderNumber))
+        if (!validatorOrderNumber.IsValid(orderNumber))
         {
             throw new InvalidOrderNumberException();
         }
 
-        var order = await _orderService.GetOrderByNumberAsync(orderNumber, ct);
+        var order = await orderService.GetOrderByNumberAsync(orderNumber, ct);
 
         if (order is null)
         {

@@ -29,7 +29,7 @@ COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
 
 # Hostname of the backend service on the Docker network.
 # Override at runtime with `docker run -e BACKEND_UPSTREAM=http://...`.
-ENV BACKEND_UPSTREAM=http://delivery-web:8080
+ENV BACKEND_UPSTREAM=http://backend:8080
 
 EXPOSE 80
 

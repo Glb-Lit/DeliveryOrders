@@ -1,5 +1,5 @@
 ﻿using Delivery.Core.Entities;
-using Delivery.Infrastructure.Configurations;
+using Delivery.Infrastructure.Data.Configs;
 using Microsoft.EntityFrameworkCore;
 
 namespace Delivery.Infrastructure.Data;
