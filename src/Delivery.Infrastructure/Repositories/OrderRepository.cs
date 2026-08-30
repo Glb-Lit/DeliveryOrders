@@ -33,8 +33,10 @@ public class OrderRepository(ApplicationDbContext dbContext) : IOrderRepository
 
     public async Task<string> GetNextOrderNumberAsync()
     {
-        await using var connection = _dbContext.Database.GetDbConnection();
-        await connection.OpenAsync();
+        var connection = _dbContext.Database.GetDbConnection();
+
+        if (connection.State != System.Data.ConnectionState.Open)
+            await connection.OpenAsync();
 
         await using var command = connection.CreateCommand();
         command.CommandText = "SELECT nextval('order_number_seq')";

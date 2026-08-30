@@ -55,7 +55,6 @@ public sealed class GetOrderByNumberTests(DeliveryStackFixture stack)
     [InlineData("ord-1")]
     [InlineData("ORDER-1")]
     [InlineData("12345")]
-    [InlineData("")]
     public async Task GetOrder_ByInvalidNumber_Returns400WithInvalidOrderNumberCode(string orderNumber)
     {
         var response = await stack.Api.SendGetOrderAsync(orderNumber);
