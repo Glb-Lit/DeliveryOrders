@@ -103,18 +103,6 @@ public sealed class OrdersDb
         await command.ExecuteNonQueryAsync();
     }
 
-    /// <summary>Сбрасывает последовательность order_number_seq к начальному значению.</summary>
-    public async Task ResetOrderNumberSequenceAsync()
-    {
-        const string sql = "ALTER SEQUENCE order_number_seq RESTART WITH 1";
-
-        await using var connection = new NpgsqlConnection(_connectionString);
-        await connection.OpenAsync();
-
-        await using var command = new NpgsqlCommand(sql, connection);
-        await command.ExecuteNonQueryAsync();
-    }
-
     /// <summary>Массовая вставка N заказов с уникальными номерами (для тестов пагинации).</summary>
     public async Task<List<string>> InsertOrdersAsync(int count)
     {
@@ -139,14 +127,5 @@ public sealed class OrdersDb
         }
 
         return numbers;
-    }
-
-    public async Task<object?> ExecuteScalarAsync(string sql)
-    {
-        await using var connection = new NpgsqlConnection(_connectionString);
-        await connection.OpenAsync();
-
-        await using var command = new NpgsqlCommand(sql, connection);
-        return await command.ExecuteScalarAsync();
     }
 }

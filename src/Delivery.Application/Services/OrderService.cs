@@ -1,4 +1,4 @@
-﻿using Delivery.Application.Interfaces;
+using Delivery.Application.Interfaces;
 using Delivery.Core;
 using Delivery.Core.Entities;
 using Delivery.Core.Interfaces;
@@ -11,9 +11,7 @@ public class OrderService(IOrderRepository repository) : IOrderService
 
     public async Task<Order> CreateOrderAsync(Order order)
     {
-        order.OrderNumber = await _repository.GetNextOrderNumberAsync();
-
-        return await _repository.AddAsync(order);
+        return await _repository.InsertAsync(order);
     }
 
     public async Task<PagedResult<Order>> GetOrdersPagedAsync(int page, int pageSize)
