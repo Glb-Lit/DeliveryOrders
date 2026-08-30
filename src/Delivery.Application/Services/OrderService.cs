@@ -1,5 +1,4 @@
 ﻿using Delivery.Application.Interfaces;
-using Delivery.Application.Utils;
 using Delivery.Core.Entities;
 using Delivery.Core.Interfaces;
 
@@ -11,8 +10,8 @@ public class OrderService(IOrderRepository repository) : IOrderService
 
     public async Task<Order> CreateOrderAsync(Order order)
     {
-        order.OrderNumber = OrderUtils.GenerateOrderNumber();
-        
+        order.OrderNumber = await _repository.GetNextOrderNumberAsync();
+
         return await _repository.AddAsync(order);
     }
 

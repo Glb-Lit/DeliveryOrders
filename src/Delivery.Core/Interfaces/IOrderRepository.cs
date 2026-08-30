@@ -9,4 +9,6 @@ public interface IOrderRepository
     Task<IReadOnlyList<Order>> GetAllAsync();
 
     Task<Order?> GetByOrderNumberAsync(string orderNumber);
+
+    Task<string> GetNextOrderNumberAsync();
 }

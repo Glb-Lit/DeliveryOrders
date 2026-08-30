@@ -15,6 +15,10 @@ public class ApplicationDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
+        modelBuilder.HasSequence<long>("order_number_seq")
+            .StartsAt(1)
+            .IncrementsBy(1);
+
         modelBuilder.ApplyConfiguration<Order>(
             new OrderConfiguration());
     }

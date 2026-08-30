@@ -30,4 +30,16 @@ public class OrderRepository(ApplicationDbContext dbContext) : IOrderRepository
         return await _dbContext.Orders
             .FirstOrDefaultAsync(order => order.OrderNumber == orderNumber);
     }
+
+    public async Task<string> GetNextOrderNumberAsync()
+    {
+        await using var connection = _dbContext.Database.GetDbConnection();
+        await connection.OpenAsync();
+
+        await using var command = connection.CreateCommand();
+        command.CommandText = "SELECT nextval('order_number_seq')";
+
+        var seqValue = await command.ExecuteScalarAsync();
+        return $"ORD-{Convert.ToInt64(seqValue)}";
+    }
 }

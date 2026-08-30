@@ -22,6 +22,8 @@ namespace Delivery.Infrastructure.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.HasSequence("order_number_seq");
+
             modelBuilder.Entity("Delivery.Core.Entities.Order", b =>
                 {
                     b.Property<Guid>("Id")

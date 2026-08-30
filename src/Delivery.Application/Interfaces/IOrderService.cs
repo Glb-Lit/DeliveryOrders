@@ -1,5 +1,4 @@
 ﻿
-using Delivery.Application.Utils;
 using Delivery.Core.Entities;
 
 namespace Delivery.Application.Interfaces;

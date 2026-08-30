@@ -13,7 +13,7 @@ namespace Delivery.IntegrationTests.Tests;
 public sealed class CreateOrderTests(DeliveryStackFixture stack)
 {
     private static readonly Regex OrderNumberPattern =
-        new(@"^ORD-\d{8}-[A-F0-9]{10}$", RegexOptions.Compiled);
+        new(@"^ORD-\d+$", RegexOptions.Compiled);
 
     [Fact]
     public async Task CreateOrder_WithValidRequest_Returns201AndEchoesRequestFields()
@@ -44,21 +44,6 @@ public sealed class CreateOrderTests(DeliveryStackFixture stack)
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         Assert.NotNull(body);
         Assert.Equal($"/api/orders/{body.OrderNumber}", response.Headers.Location?.AbsolutePath, ignoreCase: true);
-    }
-
-    [Fact]
-    public async Task CreateOrder_GeneratesOrderNumberWithCurrentUtcDate()
-    {
-        // Границы берутся до и после вызова: номер не зависит от полуночного перехода UTC.
-        var before = DateTime.UtcNow;
-
-        var created = await stack.Api.CreateOrderAsync(new CreateOrderRequestBuilder().Build());
-
-        var after = DateTime.UtcNow;
-        var datePart = created.OrderNumber.Substring(4, 8);
-        Assert.True(
-            datePart == before.ToString("yyyyMMdd") || datePart == after.ToString("yyyyMMdd"),
-            $"Order number '{created.OrderNumber}' does not contain the current UTC date.");
     }
 
     [Fact]

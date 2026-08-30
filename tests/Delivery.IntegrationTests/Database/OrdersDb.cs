@@ -102,4 +102,25 @@ public sealed class OrdersDb
         command.Parameters.AddWithValue("weight", weight);
         await command.ExecuteNonQueryAsync();
     }
+
+    /// <summary>Сбрасывает последовательность order_number_seq к начальному значению.</summary>
+    public async Task ResetOrderNumberSequenceAsync()
+    {
+        const string sql = "ALTER SEQUENCE order_number_seq RESTART WITH 1";
+
+        await using var connection = new NpgsqlConnection(_connectionString);
+        await connection.OpenAsync();
+
+        await using var command = new NpgsqlCommand(sql, connection);
+        await command.ExecuteNonQueryAsync();
+    }
+
+    public async Task<object?> ExecuteScalarAsync(string sql)
+    {
+        await using var connection = new NpgsqlConnection(_connectionString);
+        await connection.OpenAsync();
+
+        await using var command = new NpgsqlCommand(sql, connection);
+        return await command.ExecuteScalarAsync();
+    }
 }

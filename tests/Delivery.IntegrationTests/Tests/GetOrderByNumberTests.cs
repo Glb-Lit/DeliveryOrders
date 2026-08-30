@@ -41,7 +41,7 @@ public sealed class GetOrderByNumberTests(DeliveryStackFixture stack)
     [Fact]
     public async Task GetOrder_ByUnknownNumber_Returns404WithOrderNotFoundCode()
     {
-        var response = await stack.Api.SendGetOrderAsync("ORD-20200101-00000000AA");
+        var response = await stack.Api.SendGetOrderAsync("ORD-999999");
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         var body = await response.Content.ReadFromJsonAsync<ApiErrorResponse>(DeliveryApiClient.JsonOptions);
@@ -50,13 +50,12 @@ public sealed class GetOrderByNumberTests(DeliveryStackFixture stack)
     }
 
     [Theory]
-    [InlineData("ORD-20260101-ABCDEF123")]    // 9 hex-символов
-    [InlineData("ORD-20260101-ABCDEF12345")]  // 11 hex-символов
-    [InlineData("ord-20260101-ABCDEF1234")]   // префикс в нижнем регистре
-    [InlineData("ORD-20260101-abcdef1234")]   // hex в нижнем регистре
-    [InlineData("ORD-2026010-ABCDEF1234")]    // дата не из 8 цифр
-    [InlineData("ORD-20260101-ABCDEF123G")]   // не-hex символ
+    [InlineData("ORD-")]
+    [InlineData("ORD-abc")]
+    [InlineData("ord-1")]
+    [InlineData("ORDER-1")]
     [InlineData("12345")]
+    [InlineData("")]
     public async Task GetOrder_ByInvalidNumber_Returns400WithInvalidOrderNumberCode(string orderNumber)
     {
         var response = await stack.Api.SendGetOrderAsync(orderNumber);
