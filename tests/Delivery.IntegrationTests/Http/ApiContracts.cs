@@ -21,6 +21,7 @@ public sealed class OrderResponse
     public string ReceiverAddress { get; set; } = string.Empty;
     public decimal Weight { get; set; }
     public DateOnly PickupDate { get; set; }
+    public DateTime CreatedAt { get; set; }
 }
 
 /// <summary>Единый контракт ошибок приложения.</summary>

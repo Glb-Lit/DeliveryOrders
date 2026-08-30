@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using Delivery.IntegrationTests.Builders;
 using Delivery.IntegrationTests.Fixtures;
@@ -80,9 +81,68 @@ public sealed class GetAllOrdersTests(DeliveryStackFixture stack)
         Assert.Equal(
             new[]
             {
-                "orderNumber", "pickupDate", "receiverAddress",
+                "createdAt", "orderNumber", "pickupDate", "receiverAddress",
                 "receiverCity", "senderAddress", "senderCity", "weight"
             },
             propertyNames);
+    }
+
+    [Fact]
+    public async Task GetAllOrders_ResponseContainsCreatedAt_ForEachOrder()
+    {
+        await stack.Db.TruncateOrdersAsync();
+
+        await stack.Api.CreateOrderAsync(new CreateOrderRequestBuilder().WithWeight(1m).Build());
+        await stack.Api.CreateOrderAsync(new CreateOrderRequestBuilder().WithWeight(2m).Build());
+
+        var orders = await stack.Api.GetAllOrdersAsync();
+
+        Assert.Equal(2, orders.Count);
+        Assert.All(orders, order =>
+        {
+            Assert.NotEqual(default(DateTime), order.CreatedAt);
+            Assert.Equal(DateTimeKind.Utc, order.CreatedAt.Kind);
+        });
+    }
+
+    [Fact]
+    public async Task GetAllOrders_CreatedAtSerializedAsIso8601WithUtcSuffix()
+    {
+        await stack.Db.TruncateOrdersAsync();
+        await stack.Api.CreateOrderAsync(new CreateOrderRequestBuilder().Build());
+
+        var rawJson = await stack.Api.GetAllOrdersRawAsync();
+
+        using var document = JsonDocument.Parse(rawJson);
+        var createdAtValue = document.RootElement[0].GetProperty("createdAt").GetString();
+
+        Assert.NotNull(createdAtValue);
+        Assert.EndsWith("Z", createdAtValue);
+
+        var parsed = DateTime.Parse(
+            createdAtValue, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
+        Assert.Equal(DateTimeKind.Utc, parsed.Kind);
+    }
+
+    [Fact]
+    public async Task GetAllOrders_NewestOrderHasLargestCreatedAt()
+    {
+        await stack.Db.TruncateOrdersAsync();
+
+        await stack.Api.CreateOrderAsync(new CreateOrderRequestBuilder().WithWeight(1m).Build());
+        await Task.Delay(50);
+        await stack.Api.CreateOrderAsync(new CreateOrderRequestBuilder().WithWeight(2m).Build());
+        await Task.Delay(50);
+        await stack.Api.CreateOrderAsync(new CreateOrderRequestBuilder().WithWeight(3m).Build());
+
+        var orders = await stack.Api.GetAllOrdersAsync();
+
+        Assert.Equal(3, orders.Count);
+        for (var i = 0; i < orders.Count - 1; i++)
+        {
+            Assert.True(
+                orders[i].CreatedAt >= orders[i + 1].CreatedAt,
+                $"Orders are not sorted by CreatedAt descending at index {i}.");
+        }
     }
 }
