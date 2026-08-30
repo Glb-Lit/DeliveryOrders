@@ -9,27 +9,28 @@ import { PageHeader } from '../components/PageHeader'
 import { Pagination } from '../components/Pagination'
 import type { Order } from '../types/order'
 
-const PAGE_SIZE = 25
+const PAGE_SIZE = 20
 
 export function OrdersListPage() {
   const [orders, setOrders] = useState<Order[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [reloadKey, setReloadKey] = useState(0)
   const [page, setPage] = useState(1)
-
-  const totalPages = Math.max(1, Math.ceil(orders.length / PAGE_SIZE))
-  const pageOrders = orders.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+  const [totalCount, setTotalCount] = useState(0)
+  const [totalPages, setTotalPages] = useState(0)
 
   useEffect(() => {
     let isMounted = true
     setIsLoading(true)
     setError(null)
-    setPage(1)
 
-    getOrders()
+    getOrders(page, PAGE_SIZE)
       .then((data) => {
-        if (isMounted) setOrders(data)
+        if (isMounted) {
+          setOrders(data.items)
+          setTotalCount(data.totalCount)
+          setTotalPages(data.totalPages)
+        }
       })
       .catch((err: unknown) => {
         if (isMounted) setError(resolveApiError(err).message)
@@ -41,7 +42,7 @@ export function OrdersListPage() {
     return () => {
       isMounted = false
     }
-  }, [reloadKey])
+  }, [page])
 
   if (isLoading) return <LoadingState label="Loading orders…" />
 
@@ -50,7 +51,7 @@ export function OrdersListPage() {
       <>
         <PageHeader title="Orders" actionLabel="New order" actionTo="/orders/create" />
         <ErrorMessage message={error} />
-        <button type="button" className="button button--ghost" onClick={() => setReloadKey((k) => k + 1)}>
+        <button type="button" className="button button--ghost" onClick={() => setPage(1)}>
           Retry
         </button>
       </>
@@ -61,11 +62,11 @@ export function OrdersListPage() {
     <>
       <PageHeader
         title="Orders"
-        subtitle={`${orders.length} order${orders.length === 1 ? '' : 's'} in total`}
+        subtitle={`${totalCount} order${totalCount === 1 ? '' : 's'} in total`}
         actionLabel="New order"
         actionTo="/orders/create"
       />
-      {orders.length === 0 ? (
+      {totalCount === 0 ? (
         <div className="status">
           <strong>No orders yet</strong>
           <span>Create your first delivery order to get started.</span>
@@ -73,7 +74,7 @@ export function OrdersListPage() {
       ) : (
         <>
           <ul className="order-list">
-            {pageOrders.map((order) => (
+            {orders.map((order) => (
               <li key={order.orderNumber} className="order-list__item">
                 <Link to={`/orders/${order.orderNumber}`} className="order-list__link">
                   <OrderCard order={order} />

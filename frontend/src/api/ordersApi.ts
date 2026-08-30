@@ -1,4 +1,4 @@
-import type { CreateOrderRequest, Order } from '../types/order'
+import type { CreateOrderRequest, Order, PagedResponse } from '../types/order'
 import { httpClient } from './http'
 
 export async function createOrder(request: CreateOrderRequest): Promise<Order> {
@@ -6,8 +6,10 @@ export async function createOrder(request: CreateOrderRequest): Promise<Order> {
   return data
 }
 
-export async function getOrders(): Promise<Order[]> {
-  const { data } = await httpClient.get<Order[]>('/api/orders')
+export async function getOrders(page: number, pageSize: number): Promise<PagedResponse<Order>> {
+  const { data } = await httpClient.get<PagedResponse<Order>>('/api/orders', {
+    params: { page, pageSize },
+  })
   return data
 }
 
