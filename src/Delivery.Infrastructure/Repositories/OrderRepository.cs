@@ -1,4 +1,5 @@
-﻿using Delivery.Core.Entities;
+﻿using Delivery.Core;
+using Delivery.Core.Entities;
 using Delivery.Core.Interfaces;
 using Delivery.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -17,12 +18,27 @@ public class OrderRepository(ApplicationDbContext dbContext) : IOrderRepository
         return order;
     }
 
-    public async Task<IReadOnlyList<Order>> GetAllAsync()
+    public async Task<PagedResult<Order>> GetPagedAsync(int page, int pageSize)
     {
-        return await _dbContext.Orders
+        var query = _dbContext.Orders
             .AsNoTracking()
             .OrderByDescending(x => x.CreatedAt)
+            .ThenByDescending(x => x.Id);
+
+        var totalCount = await query.CountAsync();
+
+        var items = await query
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .ToListAsync();
+
+        return new PagedResult<Order>
+        {
+            Items = items,
+            Page = page,
+            PageSize = pageSize,
+            TotalCount = totalCount
+        };
     }
 
     public async Task<Order?> GetByOrderNumberAsync(string orderNumber)

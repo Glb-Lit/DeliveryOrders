@@ -23,6 +23,16 @@ public sealed class OrderResponse
     public DateOnly PickupDate { get; set; }
 }
 
+/// <summary>Пагинированный ответ GET /api/orders.</summary>
+public sealed class PagedOrderResponse
+{
+    public List<OrderResponse> Items { get; set; } = [];
+    public int Page { get; set; }
+    public int PageSize { get; set; }
+    public int TotalCount { get; set; }
+    public int TotalPages { get; set; }
+}
+
 /// <summary>Единый контракт ошибок приложения.</summary>
 public sealed class ApiErrorResponse
 {

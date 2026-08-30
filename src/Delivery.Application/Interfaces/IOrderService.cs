@@ -1,5 +1,6 @@
 ﻿
 using Delivery.Application.Utils;
+using Delivery.Core;
 using Delivery.Core.Entities;
 
 namespace Delivery.Application.Interfaces;
@@ -8,7 +9,7 @@ public interface IOrderService
 {
     Task<Order> CreateOrderAsync(Order order);
 
-    public Task<IReadOnlyList<Order>> GetAllOrdersAsync();
+    Task<PagedResult<Order>> GetOrdersPagedAsync(int page, int pageSize);
 
-    public Task<Order?> GetOrderByNumberAsync(string orderNumber);
+    Task<Order?> GetOrderByNumberAsync(string orderNumber);
 }
