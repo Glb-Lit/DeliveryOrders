@@ -9,18 +9,18 @@ public class OrderService(IOrderRepository repository) : IOrderService
 {
     private readonly IOrderRepository _repository = repository;
 
-    public async Task<Order> CreateOrderAsync(Order order)
+    public async Task<Order> CreateOrderAsync(Order order, CancellationToken ct = default)
     {
-        return await _repository.InsertAsync(order);
+        return await _repository.InsertAsync(order, ct);
     }
 
-    public async Task<PagedResult<Order>> GetOrdersPagedAsync(int page, int pageSize)
+    public async Task<PagedResult<Order>> GetOrdersPagedAsync(int page, int pageSize, CancellationToken ct = default)
     {
-        return await _repository.GetPagedAsync(page, pageSize);
+        return await _repository.GetPagedAsync(page, pageSize, ct);
     }
 
-    public async Task<Order?> GetOrderByNumberAsync(string orderNumber)
+    public async Task<Order?> GetOrderByNumberAsync(string orderNumber, CancellationToken ct = default)
     {
-        return await _repository.GetByOrderNumberAsync(orderNumber);
+        return await _repository.GetByOrderNumberAsync(orderNumber, ct);
     }
 }

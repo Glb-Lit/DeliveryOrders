@@ -22,16 +22,17 @@ public class OrdersController(
 
     [HttpPost]
     public async Task<ActionResult<GetOrderResponse>> CreateOrder(
-        [FromBody] CreateOrderRequest orderRequest)
+        [FromBody] CreateOrderRequest orderRequest,
+        CancellationToken ct)
     {
-        var validationResult = await _validatorCreateOrderRequest.ValidateAsync(orderRequest);
+        var validationResult = await _validatorCreateOrderRequest.ValidateAsync(orderRequest, ct);
 
         if (!validationResult.IsValid)
         {
             throw new ValidationException(validationResult.Errors);
         }
 
-        var order = await _orderService.CreateOrderAsync(orderRequest.ToEntity());
+        var order = await _orderService.CreateOrderAsync(orderRequest.ToEntity(), ct);
 
         var response = order.ToGetOrderResponseDto();
 
@@ -48,27 +49,29 @@ public class OrdersController(
     [HttpGet]
     public async Task<ActionResult<GetOrdersPagedResponse>> GetAllOrders(
         [FromQuery] int page = 1,
-        [FromQuery] int pageSize = DefaultPageSize)
+        [FromQuery] int pageSize = DefaultPageSize,
+        CancellationToken ct = default)
     {
         if (page < 1) page = 1;
         if (pageSize < 1) pageSize = 1;
         if (pageSize > MaxPageSize) pageSize = MaxPageSize;
 
-        var paged = await _orderService.GetOrdersPagedAsync(page, pageSize);
+        var paged = await _orderService.GetOrdersPagedAsync(page, pageSize, ct);
 
         return Ok(paged.ToPagedResponse());
     }
 
     [HttpGet("{orderNumber}")]
     public async Task<ActionResult<GetOrderResponse>> GetOrderByNumber(
-        [FromRoute] string orderNumber)
+        [FromRoute] string orderNumber,
+        CancellationToken ct = default)
     {
         if (!_validatorOrderNumber.IsValid(orderNumber))
         {
             throw new InvalidOrderNumberException();
         }
 
-        var order = await _orderService.GetOrderByNumberAsync(orderNumber);
+        var order = await _orderService.GetOrderByNumberAsync(orderNumber, ct);
 
         if (order is null)
         {
