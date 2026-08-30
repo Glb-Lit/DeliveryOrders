@@ -31,7 +31,9 @@ public static class OrderMappings
             ReceiverAddress = order.ReceiverAddress,
 
             Weight = order.Weight,
-            PickupDate = order.PickupDate
+            PickupDate = order.PickupDate,
+
+            CreatedAt = order.CreatedAt
         };
     }
 }
