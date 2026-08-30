@@ -42,6 +42,8 @@ services:
         "Delivery.Web"
       ]
 
+    restart: "no"
+
     environment:
       ConnectionStrings__DefaultConnection: >
         Host=postgres;
@@ -52,7 +54,7 @@ services:
 
     depends_on:
       postgres:
-        condition: service_healthy  
+        condition: service_healthy
   
     networks:
       - delivery-network
@@ -75,7 +77,8 @@ services:
         Password=delivery_password
 
     depends_on:
-      - migration
+      migration:
+        condition: service_completed_successfully
 
     networks:
       - delivery-network
